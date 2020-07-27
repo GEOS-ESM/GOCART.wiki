@@ -8,7 +8,7 @@ module load intel/2019.5 impi/2019.6 cmake/3.17.3 python/3.7.5 git/2.21.0
 git clone -b v6.0.13 --recurse-submodules https://github.com/GEOS-ESM/ESMA-Baselibs.git
 cd ESMA-Baselibs
 export BASELIBS=<path for Baselibs install>
-make -j4 install ESMF_COMM=intelmpi ESMF_COMPILER=intel BUILD=ESSENTIALS prefix=$BASELIBS##  | tee ~/Baselibs_Build.log
+make -j4 install ESMF_COMM=intelmpi ESMF_COMPILER=intel BUILD=ESSENTIALS prefix=$BASELIBS | tee ~/Baselibs_Build.log
 ```
 
 Finally, check that your install was successful by running:
