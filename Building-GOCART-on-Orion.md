@@ -71,7 +71,7 @@ We recommend adding this command to your `.bashrc`.
 
 First navigate to the directory you wish to clone and build GOCART in. Then run the following commands:
 ```
-git clone --branch Aerosol_Test_App git@github.com:GEOS-ESM/GOCART.git
+git clone --branch Aerosol_Test_App https://github.com/GEOS-ESM/GOCART.git
 cd GOCART
 mepo clone
 mkdir build
