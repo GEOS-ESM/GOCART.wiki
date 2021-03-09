@@ -46,7 +46,10 @@ Now we can build MAPL by doing the following:
 cd MAPL
 mkdir build
 cd build
-cmake .. -DCMAKE_INSTALL_PREFIX=../install -DCMAKE_MODULE_PATH=$CMAKE_MODULE_PATH -DCMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH -DBUILD_WITH_FLAP=NO \
+cmake .. -DCMAKE_INSTALL_PREFIX=../install \
+         -DCMAKE_MODULE_PATH=$CMAKE_MODULE_PATH \ 
+         -DCMAKE_PREFIX_PATH=$CMAKE_PREFIX_PATH \ 
+         -DBUILD_WITH_FLAP=NO \
          -DCMAKE_BUILD_TYPE=Debug
 gmake -j install
 ```
