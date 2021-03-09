@@ -1,4 +1,4 @@
-# Building GOCART on Orion
+# Building GOCART-Standalone on Orion
 This is a complete guide to for building GOCART on Mississippi State [HPC2's](https://www.hpc.msstate.edu/) Orion Computer. This guide assumes one can log into Orion and that they are running the Bash shell.
 
 ## Building Baselibs
