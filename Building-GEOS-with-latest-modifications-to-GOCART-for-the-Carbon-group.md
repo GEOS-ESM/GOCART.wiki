@@ -16,7 +16,11 @@ git clone -b v11.5.2 git@github.com:GEOS-ESM/GEOSgcm.git GEOSgcm-v11.5.2
 ```
 Note that `11.5.2` simply happens to be the latest released tag at the time this is being written. There is nothing sacred about that tag. If you want a later tag, you can find all release versions [here](https://github.com/GEOS-ESM/GEOSgcm/releases).
 
-The model consists of code in several sub-repositories, by default none of which are checked out. There is a file called `components.yaml` in the source tree you just checked out, which contains the tags for each repository that _will be_ checked out. Open that file, and under `GOCART`, delete the line that starts with `tag` and replace it with `branch: feature/sbasu1/gocart_methane` (you can save the original `components.yaml` somewhere for peace of mind if you want). After that, on the command line, issue
+The model consists of code in several sub-repositories, by default none of which are checked out. There is a file called `components.yaml` in the source tree you just checked out, which contains the tags for each repository that _will be_ checked out. Open that file, and make the following three changes (you can save the original `components.yaml` somewhere for peace of mind if you want):
+1. Under `GOCART`, delete the line that starts with `tag` and replace it with `branch: feature/sbasu1/gocart_methane`
+2. Under `MAPL`, replace the `tag` line with `branch: feature/sbasu1/verbose_netcdf_print`
+3. Under `GEOSchem_GridComp`, replace the `tag` line with `branch: feature/sbasu1/gocart_methane`
+Then issue the following at the command line:
 ```
 mepo clone
 mepo status
