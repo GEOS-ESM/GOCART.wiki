@@ -29,3 +29,18 @@ It is best to build the code on a compute node of the same architecture as the o
 salloc --nodes=1 --constraint=mil -t 60 -A s1460 --qos debug
 ```
 This gets you a terminal on a Milan node under the `debug` queue, which is pretty fast but has a wall clock limit of 1 hour. You could, alternatively, issue this command first thing in the morning with `-t 480` and get a node for 8 hours. You will need to wait longer to get a node, but once you do, you're set for a day's worth of building and debugging.
+
+Once you get on a compute node, go to the folder where you checked out the source tree, and just to be safe create a clean environment as follows:
+```
+module purge
+cd @env
+source g5_modules.sh
+cd ..
+```
+Now you're ready to build. Since you're already on a compute node, no need to submit a parallel build job. Instead, issue the following commands in order:
+```
+mkdir build
+cd build
+cmake .. -DBASEDIR=$BASEDIR/Linux -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../install
+make -j install
+```
