@@ -21,5 +21,11 @@ The model consists of code in several sub-repositories, by default none of which
 mepo clone
 mepo status
 ```
+The first line checks out the code of each repository at the revision specified in `components.yaml`, while the second line is just to confirm that the checkout/clone operation "worked". In the future, you can use `mepo status` to see at a glance the status of various repositories in the source tree.
 
 ## Building the code
+It is best to build the code on a compute node of the same architecture as the ones you will be running the model on. For this example we will be building and running on **AMD Milan** nodes, so get a terminal on such a compute node with
+```
+salloc --nodes=1 --constraint=mil -t 60 -A s1460 --qos debug
+```
+This gets you a terminal on a Milan node under the `debug` queue, which is pretty fast but has a wall clock limit of 1 hour. You could, alternatively, issue this command first thing in the morning with `-t 480` and get a node for 8 hours. You will need to wait longer to get a node, but once you do, you're set for a day's worth of building and debugging.
