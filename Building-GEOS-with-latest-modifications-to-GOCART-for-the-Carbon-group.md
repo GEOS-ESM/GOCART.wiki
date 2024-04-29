@@ -1,11 +1,25 @@
 # Checking out and building the model
 ## Setting up GitHub credentials
 ## Checking out GEOS
-Much of this is already documented [here](https://github.com/GEOS-ESM/GEOSgcm?tab=readme-ov-file), only the essential steps are replicated here for convenience. First, decide where you want to set up the model code. While you _can_ check it out in your home directory, we recommend checking it out on a scratch space because it can get pretty big, especially when you are testing multiple different model versions. On NCCS, you typically want to use `/discover/nobackup/${USER}`. Somewhere in that folder, check out the model with 
+Much of this is already documented [here](https://github.com/GEOS-ESM/GEOSgcm?tab=readme-ov-file), only the essential steps are replicated here for convenience. 
+### Setting up the environment
+First, you need to have the correct modules to check out the code. If you are expert user, make sure you have `git` and `mepo` in your path. If you're not, execute the following to get them (as well as anything else you might need).
+```
+module purge
+module use -a /discover/swdev/gmao_SIteam/modulefiles-SLES15
+module load GEOSenv
+```
+### Getting the code
+Then, decide where you want to set up the model code. While you _can_ check it out in your home directory, we recommend checking it out on a scratch space because it can get pretty big, especially when you are testing multiple different model versions. On NCCS, you typically want to use `/discover/nobackup/${USER}`. Somewhere in that folder, check out the model with 
 ```
 git clone -b v11.5.2 git@github.com:GEOS-ESM/GEOSgcm.git GEOSgcm-v11.5.2
 ```
 Note that `11.5.2` simply happens to be the latest released tag at the time this is being written. There is nothing sacred about that tag. If you want a later tag, you can find all release versions [here](https://github.com/GEOS-ESM/GEOSgcm/releases).
 
-The model consists of code in several sub-repositories, by default none of which are checked out.
+The model consists of code in several sub-repositories, by default none of which are checked out. There is a file called `components.yaml` in the source tree you just checked out, which contains the tags for each repository that _will be_ checked out. Open that file, and under `GOCART`, delete the line that starts with `tag` and replace it with `branch: feature/sbasu1/gocart_methane` (you can save the original `components.yaml` somewhere for peace of mind if you want). After that, on the command line, issue
+```
+mepo clone
+mepo status
+```
+
 ## Building the code
