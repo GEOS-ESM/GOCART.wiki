@@ -20,6 +20,7 @@ The model consists of code in several sub-repositories, by default none of which
 1. Under `GOCART`, delete the line that starts with `tag` and replace it with `branch: feature/sbasu1/gocart_methane`
 2. Under `MAPL`, replace the `tag` line with `branch: feature/sbasu1/verbose_netcdf_print`
 3. Under `GEOSchem_GridComp`, replace the `tag` line with `branch: feature/sbasu1/gocart_methane`
+
 Then issue the following at the command line:
 ```
 mepo clone
