@@ -51,4 +51,8 @@ make -j install
 ```
 This builds the model into `../install`, specifically the GEOS GCM executable is `../install/bin/GEOSgcm.x`.
 
-# Creating a run directory to run the model
+# Setting up a run
+Go into `install/bin` and execute `./gcm_setup`.
+* `Experiment ID` is any name you want to give the run. It's a good idea to include the model version and something about which tracers you are running in a short name. Mostly something that you will remember. If you call it (say) `Apple` it's pretty much guaranteed that you won't remember what it is for two years down the line. I'm calling mine `GCM-11.5.2-methane-c180`.
+* `Experiment Description` is a short description to help you remember.
+* `CLONE` is the ability of a model to copy over someone else's run folder. This is a very useful ability, but for now let's choose `NO`.
