@@ -49,3 +49,4 @@ cd build
 cmake .. -DBASEDIR=$BASEDIR/Linux -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../install
 make -j install
 ```
+This builds the model into `../install`, specifically the GEOS GCM executable is `../install/bin/GEOSgcm.x`.
