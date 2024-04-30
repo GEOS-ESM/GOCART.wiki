@@ -56,3 +56,22 @@ Go into `install/bin` and execute `./gcm_setup`.
 * `Experiment ID` is any name you want to give the run. It's a good idea to include the model version and something about which tracers you are running in a short name. Mostly something that you will remember. If you call it (say) `Apple` it's pretty much guaranteed that you won't remember what it is for two years down the line. I'm calling mine `GCM-11.5.2-methane-c180`.
 * `Experiment Description` is a short description to help you remember.
 * `CLONE` is the ability of a model to copy over someone else's run folder. This is a very useful ability, but for now let's choose `NO`.
+* `Atmospheric Horizontal Resolution` depends on what you want to run. I'm choosing `c180`. It's perfectly fine to choose `c90` for model development.
+* Default `Vertical Resolution` is fine
+* Default `Microphysics` is fine
+* Default `Hydrostatic Atmosphere` is fine
+* Use `IOSERVER` if you're running `c180` or higher.
+* Default processor type of `mil` is fine
+* Default `COUPLED Ocean/Sea-Ice Model` is fine
+* Default `Data_Ocean Horizontal Resolution` 360x180 is fine
+* I have no idea what to choose for `Land Surface Boundary Conditions`, let's just go with the default of `Icarus-NLv3` and not `Icarus`
+* Default `Land Surface Model` of `Catchment` is fine
+* Feel free to run `GOCART` with `Climatological` aerosols
+* Use default `GOCART Emission Files`, you will change this later anyway
+* For `c180`, a `HEARTBEAT_DT` of `450` is fine
+* Don't worry about the `HISTORY template`, you are going to change the history file anyway
+* The `HOME Directory` is where the run folder will be created. Just make sure it's created somewhere inside `/discover/nobackup/projects/gmao/geos_carb/${USER}`
+* In theory `EXPERIMENT Directory` can be different from `HOME Directory`, but no one has ever tried it. Either set it to be the same, or try at your own risk and don't expect any sympathy if you break something.
+* The `Build directory` should already be correct
+* Our `GROUP ID` is `s1460`
+
