@@ -24,6 +24,18 @@ RRG:
   branch: main
   develop: develop
 ```
+
+Now issue `mepo clone` at the command line to check out all the repositories at the branches/tags in `components.yaml`.
+
+### Getting recent changes in GOCART into the code
+
+Recently, the GOCART code was revamped for methane to make it more flexible. This has been committed to a feature branch, but has not been merged into `main` or `master`, unfortunately. So we will have to perform the painful surgery of getting all of the files committed to feature branch `feature/sbasu1/gocart` onto the current branch or commit.
+
+```
+git restore --source feature/sbasu1/gocart_methane -- ESMF/GOCART_GridComp/Aero_GridCompMod.F90
+```
+
+
 Open that file, and make the following three changes (you can save the original `components.yaml` somewhere for peace of mind if you want):
 1. Under `GOCART`, delete the line that starts with `tag` and replace it with `branch: feature/sbasu1/gocart_methane`
 2. Under `MAPL`, replace the `tag` line with `branch: feature/sbasu1/verbose_netcdf_print`
