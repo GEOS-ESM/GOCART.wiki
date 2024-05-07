@@ -76,3 +76,8 @@ Go into `install/bin` and execute `./gcm_setup`.
 * The `Build directory` should already be correct
 * Our `GROUP ID` is `s1460`
 
+## Create restart files
+
+## Set up emission files
+
+## Set up output history collection
