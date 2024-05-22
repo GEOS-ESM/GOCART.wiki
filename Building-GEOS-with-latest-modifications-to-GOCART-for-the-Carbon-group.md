@@ -81,3 +81,12 @@ Go into `install/bin` and execute `./gcm_setup`.
 ## Set up emission files
 
 ## Set up output history collection
+
+# Errors that will keep coming back like bad pennies
+## Incorrect number of tiles in water restarts
+Every so often, when you try to run a fresh model setup, you'll get an error such as
+```
+Error! Found 339967 tiles in openwater. Expect to find 359523 tiles.
+Your restarts are probably for a different ocean.
+```
+This is probably because the water restarts you are using come from a run with a different choice of `Land Surface Boundary Conditions`. Look in your `gcm_run.j`, specifically `setenv BCSDIR`. Set this to whatever is in the run you copied the water restarts from.
