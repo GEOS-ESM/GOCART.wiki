@@ -13,17 +13,14 @@ cmake -B build-UFS-ON -S . --install-prefix=$(pwd)/install-UFS-ON -DUFS_GOCART=O
 cmake --build build-UFS-ON --parallel 6 --target install
 ```
 
-## UFS_GOCART=OFF (NOT WORKING)
+## UFS_GOCART=OFF 
 
-For this, the modules are the same (well, `mapl` isn't needed since we'll build MAPL internally for this test).
+For this, the modules are the same (well, `mapl` isn't needed since we'll build MAPL internally for this test). Note that with `-DUFS_GOCART=OFF` the only target that should be built is `GOCART2G_GridComp`. The full `install` target would try to build `GOCART_GridComp` which assumes that the `Chem_Base` and `Chem_Shared` targets are present, but those are from `GEOSchem_GridComp`.
 
-### GOCART Changes
+But with that it can be built with:
+```
+module load apple-clang openmpi mepo
+cmake -B build-UFS-OFF -S . --install-prefix=$(pwd)/install-UFS-OFF -DUFS_GOCART=OFF
+cmake --build build-UFS-OFF --parallel 6 --target GOCART2G_GridComp
+```
 
-Next, the CMake in `ESMF/GOCART` needs all the `MAPL_cfio_r4` to change to `MAPL`.
-
-### HEMCO Changes
-
-Testing showed some changes are needed in HEMCO. Note that it is hard to figure out how or *if* any of these should be fed back up to the mothership HEMCO repos as the HEMCO we are currently using is *really* out of date.
-
-1. The GNU flags in HEMCO have `-mcmodel=medium` but this is not a valid flag on Arm Macs with GNU. For now, change to `-mcmodel=small` say just for building purposes (haven't been able to test yet). (NOTE: HEMCO technically [only supports Linux](https://hemco.readthedocs.io/en/stable/hco-sa-guide/hardware.html#computer-system-requirements), so this is on me.)
-2. Change an `INTERFACE MAPL.base` in HEMCO to `INTERFACE MAPL`
