@@ -78,6 +78,10 @@ Go into `install/bin` and execute `./gcm_setup`.
 
 ## Create restart files
 
+This is a dark art. Remembering Robert the Bruce before embarking on this endeavor would be well advised.
+
+GEOS restart files are called `*_rst`, even though they're really netcdf files.
+
 ## Set up emission files
 
 ## Set up output history collection
