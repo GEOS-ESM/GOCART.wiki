@@ -80,7 +80,7 @@ Go into `install/bin` and execute `./gcm_setup`.
 
 This is a dark art. Remembering Robert the Bruce before embarking on this endeavor would be well advised.
 
-GEOS restart files are called `*_rst`, even though they're really netcdf files.
+GEOS restart files are called `*_rst`, even though they're really netcdf files. Ours not to reason why, ours but to do and die.
 
 ## Set up emission files
 
