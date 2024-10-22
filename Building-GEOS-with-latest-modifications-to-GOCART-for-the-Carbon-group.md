@@ -51,25 +51,28 @@ make -j install
 ```
 This builds the model into `../install`, specifically the GEOS GCM executable is `../install/bin/GEOSgcm.x`.
 
+**Important:** When you run `gcm_setup` to set up a new run, this executable is copied over to the run directory. As a result, if you want to fix something in code and recompile, the changes will not be seen in your run unless you copy over the executable again. Therefore, I often symlink `install/bin/GEOSgcm.x` from my run directory.
+
 # Setting up a run
 
 ## Use `gcm_setup` to install the model somewhere
 Go into `install/bin` and execute `./gcm_setup`.
+
 * `Experiment ID` is any name you want to give the run. It's a good idea to include the model version and something about which tracers you are running in a short name. Mostly something that you will remember. If you call it (say) `Apple` it's pretty much guaranteed that you won't remember what it is for two years down the line. I'm calling mine `GCM-11.5.2-methane-c180`.
 * `Experiment Description` is a short description to help you remember.
 * `CLONE` is the ability of a model to copy over someone else's run folder. This is a very useful ability, but for now let's choose `NO`.
 * `Atmospheric Horizontal Resolution` depends on what you want to run. I'm choosing `c180`. It's perfectly fine to choose `c90` for model development.
-* Default `Vertical Resolution` is fine
-* Default `Microphysics` is fine
-* Default `Hydrostatic Atmosphere` is fine
-* Use `IOSERVER` if you're running `c180` or higher.
+* Default `Vertical Resolution` of 72 layers is fine
+* Default `Microphysics` of `BACM_1M` is fine
+* Default `TRUE` for `Hydrostatic Atmosphere` is fine
+* Use `IOSERVER` if you're running `c180` or higher
 * Default processor type of `mil` is fine
-* Default `COUPLED Ocean/Sea-Ice Model` is fine
-* Default `Data_Ocean Horizontal Resolution` 360x180 is fine
-* I have no idea what to choose for `Land Surface Boundary Conditions`, let's just go with the default of `Icarus-NLv3` and not `Icarus`. **Remember this, because you will be asked about this when creating restart files.**
-* Default `Land Surface Model` of `Catchment` is fine. **Remember this, because you will be asked about this when creating restart files.**
-* Feel free to run `GOCART` with `Climatological` aerosols
-* Use default `GOCART Emission Files`, you will change this later anyway
+* Default `NO` to `COUPLED Ocean/Sea-Ice Model` is fine
+* Choose `CS` (cubed sphere) for `Data_Ocean Horizontal Resolution`
+* Default choice `Icarus-NLv3` for land surface boundary conditions is fine
+* Default choice `Catchment` for land surface model is fine
+* Accept default choice to run GOCART with `Actual` aerosols
+* Choose to use `OPS` emission files for GOCART, because the `AMIP` emission files do not exist for recent years
 * For `c180`, a `HEARTBEAT_DT` of `450` is fine
 * Don't worry about the `HISTORY template`, you are going to change the history file anyway
 * The `HOME Directory` is where the run folder will be created. Just make sure it's created somewhere inside `/discover/nobackup/projects/gmao/geos_carb/${USER}`
@@ -123,15 +126,31 @@ module purge
 source @env/g5_modules.sh
 install/bin/remap_restarts.py
 ```
-Choosing defaults is fine in general, but remember the following:
-* Choose to remap archived MERRA2 restarts (you could also regrid preexisting restarts, but that's a more advanced topic).
-* You will need to enter an output directory where the restarts will be written. My suggestion would be to
- - Not use your run directory as the output directory
- - Be descriptive about naming the output directory, this is not the first time you will create restarts, and it's easy to lose track
-* Choose the atmospheric resolution you chose earlier
-* Select `data` as the ocean model
-* Select `Reynolds` as the ocean grid/resolution
-* Land boundary conditions are voodoo. I would choose `NL3` or `ICA`, but either will likely produce unusable restarts. If you remember your choices for `gcm_setup`, hopefully you will get some pointers on what to choose here.
+This will present you with a series of questions, answer as follows.
+* Remap archived MERRA-2 restarts? `Yes`
+* Enter restart date/time:  Enter YYYYMMDDHH, where HH is one of 03, 09, 15 or 21 for MERRA2
+* Enter output directory for new restarts: Make sure this is a unique folder which is *not* your run folder, you can later copy them over
+* Remap to a stretched cubed-sphere grid? `No`
+* Enter atmospheric grid for new restarts: Enter the same atmospheric resolution you entered for `gcm_setup`
+* Select ocean model for new restarts: `data`
+* Select data ocean grid/resolution for new restarts: `CS`
+* Enter number of atmospheric levels for new restarts: Choose what you chose for `gcm_setup`
+* Select boundary conditions (BCs) version for new restarts: This depends on what you chose for the land boundary condition in `gcm_setup`. If you chose `Icarus-NLv3` there, choose `NL3` here.
+* Land BCs for input restarts: You will be presented a folder choice, accept it
+* Select BCs base directory for new restarts: Select what you are given
+* Land BCs for output restarts: Select what you are given
+* Remap upper air restarts? `Yes`
+* Remap agcm_import_rst (a.k.a. IAU) file needed for REPLAY runs? `No`
+* Remap surface restarts? `Yes`
+* Remap bkg files? `No`
+* Write lcv file? `No`
+* Enter value of WEMIN. No idea what this is, just choose what you are given.
+* Enter value of zoom parameter for surface restarts [1-8]? No idea what this is, just choose what you are given.
+* Enter experiment ID for new restarts: Fine to leave this blank.
+* Add labels for BCs version and atm/ocean resolutions to restart file names? `No`
+* SLURM or PBS quality-of-service (qos)? `debug`
+* ('Select/enter SLURM or PBS account:\n',) `s1460`
+* ('Enter SLURM or PBS partition: (If desired; can leave blank.)\n',) Leave blank.
 
 ## Set up emission files
 
@@ -177,4 +196,4 @@ Your restarts are probably for a different ocean.
 This is probably because the water restarts you are using come from a run with a different choice of `Land Surface Boundary Conditions`. Look in your `gcm_run.j`, specifically `setenv BCSDIR`. Set this to whatever is in the run you copied the water restarts from. There is a specific combination of `BCSDIR` in `gcm_run.j` and the water restarts that will work. Unfortunately, `gcm_setup` is not your friend here; it will not tell you which folder to copy the restarts from given your choice of land boundary conditions.
 
 ## Premature end of file scratch/fraci.data
-This has to do with the choice of ocean during `gcm_setup` and making restart files. The Reynolds ocean ends some time in 2022, so you need to have picked a cubed sphere ocean boundary condition. Again, `gcm_setup` is not your friend here because in most cases the Reynolds ocean *is* the default choice. So if you have clicked through the default choices, you are toast.
+This has to do with the choice of ocean during `gcm_setup` and making restart files. The Reynolds ocean ends some time in 2022, so you need to have picked a cubed sphere ocean boundary condition. Again, `gcm_setup` is not your friend here because in most cases the Reynolds ocean *is* the default choice. So if you have clicked through the default choices, you are toast. Set up two experiments, one with Reynols ocean and another with CS ocean, and check the differences in `gcm_run.j` and `linkbcs`. Try to make those same modifications in your actual experiment.
