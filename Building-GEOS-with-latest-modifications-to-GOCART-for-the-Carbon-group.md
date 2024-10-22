@@ -152,6 +152,10 @@ This will present you with a series of questions, answer as follows.
 * ('Select/enter SLURM or PBS account:\n',) `s1460`
 * ('Enter SLURM or PBS partition: (If desired; can leave blank.)\n',) Leave blank.
 
+After entering all the questions, it will submit a job to the queue to regrid the restarts, _and make you wait while it does_, i.e., the `sbatch` command won't exit. Don't close the terminal or quit at this point, hopefully the debug queue will be quick enough. Once the job is done, you need to copy over the `*_rst.nc4` files from the ouput folder (above) to your run directory and remove the extension `.nc4`.
+
+## Set up a minimal model to run just `PCHEM`
+
 ## Set up emission files
 
 ## Set up output history collection
