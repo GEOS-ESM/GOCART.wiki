@@ -156,6 +156,55 @@ After entering all the questions, it will submit a job to the queue to regrid th
 
 ## Set up a minimal model to run just `PCHEM`
 
+Before running with GOCART, RRG etc., it's good practice to run a "minimal" replay configuration. Once that works, you can add components and tracers. For this example, we will run with just PCHEM (I believe this stands for Parameterized CHEMistry) for chemistry, and specify that for the source of radiative forcing, aerosols, etc. This obviates the need for tracer restart files and emissions and gets you running the GCM. To do that, make the following modifications.
+
+1. Comment out the following lines in `AGCM.rc`
+    ```
+    # Enable wet scavenging
+    #MCHEMTRI_increments::
+    #DU::DU default
+    #SS::SS default
+    #SU::SO4 default
+    #CA.bc::CA.bcphilic default
+    #CA.br::CA.brphilic default
+    #CA.oc::CA.ocphilic default
+    #NI::NO3an1 "NI::NO3an2,NI::NO3an3"
+    #PCHEM::OX default
+    #::
+    ```
+2. In `RC/GEOS_ChemGridComp.rc`, set everything to `FALSE`, except `ENABLE_PCHEM`. Set that to `TRUE`.
+3. In `AGCM.rc`, set the appropriate `RATS` and `AERO` providers,
+    ```
+    RATS_PROVIDER: PCHEM   # options: PCHEM, GMICHEM, STRATCHEM (Radiatively active tracers)
+    AERO_PROVIDER: none    # options: GOCART2G, MAM, none  (Radiatively active aerosols)
+    ANALYSIS_OX_PROVIDER: PCHEM   # options: PCHEM, GMICHEM, STRATCHEM, GOCART
+    ```
+4. In `AGCM.rc` set `USE_AEROSOL_NN: .false.`. That key may not exist in recent model tags, add it.
+5. In `RC/GOCART2G_GridComp.rc`, keep all `ACTIVE_INSTANCES_*` and `PASSIVE_INSTANCES_*` blank, e.g.,
+    ```
+    ACTIVE_INSTANCES_DU:
+    PASSIVE_INSTANCES_DU:
+
+    ACTIVE_INSTANCES_SS:
+    PASSIVE_INSTANCES_SS:
+
+    ACTIVE_INSTANCES_SU:
+    PASSIVE_INSTANCES_SU:
+
+    ACTIVE_INSTANCES_CA:
+    PASSIVE_INSTANCES_CA:
+
+    ACTIVE_INSTANCES_NI:
+    PASSIVE_INSTANCES_NI:
+    ```
+6. In `HISTORY.rc` do not ask for any collection to be written, i.e.,
+    ```
+    COLLECTIONS:
+    ::
+    ```
+
+## Tell the model when to run and for how long
+
 ## Set up emission files
 
 ## Set up output history collection
