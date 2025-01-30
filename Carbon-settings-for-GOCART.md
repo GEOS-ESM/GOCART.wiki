@@ -257,3 +257,9 @@ This is probably because the water restarts you are using come from a run with a
 
 ## Premature end of file scratch/fraci.data
 This has to do with the choice of ocean during `gcm_setup` and making restart files. The Reynolds ocean ends some time in 2022, so you need to have picked a cubed sphere ocean boundary condition. Again, `gcm_setup` is not your friend here because in most cases the Reynolds ocean *is* the default choice. So if you have clicked through the default choices, you are toast. Set up two experiments, one with Reynols ocean and another with CS ocean, and check the differences in `gcm_run.j` and `linkbcs`. Try to make those same modifications in your actual experiment.
+
+# Proposed changes
+Use this section to propose and discuss changes.
+
+# Notes
+Use this section for notes.
