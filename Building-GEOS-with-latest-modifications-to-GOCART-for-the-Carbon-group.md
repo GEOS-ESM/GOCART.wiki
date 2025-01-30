@@ -29,7 +29,14 @@ In addition, both `GEOSchem_GridComp` and `GOCART` will need to be changed to br
 Now issue `mepo clone` at the command line to check out all the repositories at the branches/tags in `components.yaml`.
 
 ## Building the code
-It is best to build the code on a compute node of the same architecture as the ones you will be running the model on. For this example we will be building and running on **AMD Milan** nodes, so get a terminal on such a compute node with
+You must build the code on a compute node of the same architecture as the ones you will be running the model on. For this example we will be building and running on **AMD Milan** nodes.
+
+To do it the easy way, run
+```
+./parallel_build.csh -mil
+```
+
+To do it the hard way, get a terminal on such a compute node with
 ```
 salloc --nodes=1 --constraint=mil -t 60 -A s1460 --qos debug
 ```
