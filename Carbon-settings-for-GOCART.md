@@ -5,9 +5,9 @@ Set up a GitHub account. Must you also be part of the GEOS-ESM group? Is there a
 
 ## Checking out GEOS
 Much of this is already documented in the
-* [GEOSgcm README](https://github.com/GEOS-ESM/GEOSgcm?tab=readme-ov-file),
+* [GEOSgcm README](https://github.com/GEOS-ESM/GEOSgcm?tab=readme-ov-file)
 
-only the essential steps are replicated here for convenience.
+Only the essential steps are documented below.
 
 ### Setting up the environment
 First, you need to have the correct modules to check out the code. If you are expert user, make sure you have `git` and `mepo` in your path. If you're not, execute the following to get them (as well as anything else you might need).
