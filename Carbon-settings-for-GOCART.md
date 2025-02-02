@@ -42,7 +42,7 @@ salloc -A s1460 --nodes=1 --constraint=mil --qos=debug -t 60
 ```
 This gets you a terminal on a Milan node under the `debug` queue, which is pretty fast but has a wall clock limit of 1 hour. You could, alternatively, issue this command first thing in the morning without `--qos=debug` and with `-t 480` and get a node for 8 hours. You will need to wait longer to get a node, but once you do, you're set for a day's worth of building and debugging.
 
-Extra details: The `-t 60` command is optional for `--qos=debug` as that as a default, as is `-A s1460` assuming you've run something before. You need to be on the `s1460` compute code to run with this. If not, substitute accordingly.
+Extra details: The `-t 60` command is optional for `--qos=debug` which defaults to and is capped at an hour. The `-A s1460` command is also optional assuming you've run something before. You must, of course, be on the `s1460` compute code use this account. If not, substitute your account charge code.
 
 Once you get on a compute node, go to the folder where you checked out the source tree, and just to be safe create a clean environment as follows:
 ```
