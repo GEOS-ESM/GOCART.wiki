@@ -263,5 +263,7 @@ This has to do with the choice of ocean during `gcm_setup` and making restart fi
 # Proposed changes
 Use this section to propose and discuss changes.
 
+For the GitHub section, are there instructions we can link to? This seems pretty generic.
+
 # Notes
 Use this section for notes.
