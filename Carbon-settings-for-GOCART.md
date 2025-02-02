@@ -1,5 +1,8 @@
 # Checking out and building the model
 ## Setting up GitHub credentials
+
+Set up a GitHub account. Must you also be part of the GEOS-ESM group? Is there an existing document for GEOS that we can link to?
+
 ## Checking out GEOS
 Much of this is already documented [here](https://github.com/GEOS-ESM/GEOSgcm?tab=readme-ov-file), only the essential steps are replicated here for convenience.
 ### Setting up the environment
@@ -262,8 +265,6 @@ This has to do with the choice of ocean during `gcm_setup` and making restart fi
 
 # Proposed changes
 Use this section to propose and discuss changes.
-
-For the GitHub section, are there instructions we can link to? This seems pretty generic.
 
 # Notes
 Use this section for notes.
