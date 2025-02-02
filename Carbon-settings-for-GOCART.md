@@ -4,7 +4,10 @@
 Set up a GitHub account. Must you also be part of the GEOS-ESM group? Is there an existing document for GEOS that we can link to?
 
 ## Checking out GEOS
-Much of this is already documented [here](https://github.com/GEOS-ESM/GEOSgcm?tab=readme-ov-file), only the essential steps are replicated here for convenience.
+Much of this is already documented in the
+* GEOSgcm READme[here](https://github.com/GEOS-ESM/GEOSgcm?tab=readme-ov-file),
+only the essential steps are replicated here for convenience.
+
 ### Setting up the environment
 First, you need to have the correct modules to check out the code. If you are expert user, make sure you have `git` and `mepo` in your path. If you're not, execute the following to get them (as well as anything else you might need).
 ```
@@ -12,6 +15,7 @@ module purge
 module use -a /discover/swdev/gmao_SIteam/modulefiles-SLES15
 module load GEOSenv
 ```
+
 ### Getting the code
 Then, decide where you want to set up the model code. While you _can_ check it out in your home directory, we recommend checking it out on a scratch space because it can get pretty big, especially when you are testing multiple different model versions. On NCCS, you typically want to use `$NOBACKUP`. Somewhere in that folder, check out the model with
 ```
