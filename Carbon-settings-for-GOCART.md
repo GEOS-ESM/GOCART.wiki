@@ -270,6 +270,8 @@ This has to do with the choice of ocean during `gcm_setup` and making restart fi
 
 # Proposed changes
 Use this section to propose and discuss changes.
+## Conventions
+Minor stuff: SLURM settings
 
 # Notes
 Use this section for notes.
