@@ -79,7 +79,11 @@ This builds the model into `../install`, specifically the GEOS GCM executable is
 
 ## The easy way
 
-Use a cloning utility.
+Use `gcm_setup` to clone the run in `/discover/nobackup/bweir/GEOS/runs/carbon-ng_ana`. You can get restarts like this:
+```
+tar xf /discover/nobackup/projects/gmao/geos_carb_dev/bweir/runs/carbon-ng_ana/restarts/restarts.e20141023_21z.tar
+~bweir/bin/striprst.sh
+```
 
 ## The hard way
 
