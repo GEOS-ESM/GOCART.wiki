@@ -16,6 +16,9 @@ module purge
 module use -a /discover/swdev/gmao_SIteam/modulefiles-SLES15
 module load GEOSenv
 ```
+Note the above will only work on `SLES15` nodes. For `SLES12` nodes, replace `SLES15` above with `SLES12`. Currently all login nodes are `SLES12`, all Milan compute nodes are `SLES15`, and Cascade Lake compute nodes are available on both `SLES12` and `SLES15`.
+
+Other notes: There is currently an issue with `cmake` identifying the correct `Python 3` install. If a `mepo` or `parallel_build.csh` run dies, especially near `f2py`, this may be the problem. Working on a fix ...
 
 ### Getting the code
 Then, decide where you want to set up the model code. While you _can_ check it out in your home directory, we recommend checking it out on a scratch space because it can get pretty big, especially when you are testing multiple different model versions. On NCCS, you typically want to use `$NOBACKUP`. Somewhere in that folder, check out the model with
@@ -34,17 +37,19 @@ RRG:
 ```
 In addition, both `GEOSchem_GridComp` and `GOCART` will need to be changed to branches that contain the latest GOCART code. In `components.yaml`, change the `tag` line following `GOCART` to `branch: feature/sbasu1/gocart+11.5.2`, and the `tag` line following `GEOSchem_GridComp` to `branch: feature/sbasu1/gocart+11.5.2`. Note that these are different repositories, although the branch names are identical.
 
-Now issue `mepo clone` at the command line to check out all the repositories at the branches/tags in `components.yaml`.
-
 ## Building the code
 You must build the code on a compute node of the same architecture as the ones you will be running the model on. For this example we will be building and running on **AMD Milan** nodes.
 
-To do it the easy way, run
+### The easy way
 ```
 ./parallel_build.csh -mil
 ```
 
-To do it the hard way, get a terminal on such a compute node with
+### The hard way
+
+Run `mepo clone` at the command line to check out all the repositories at the branches/tags in `components.yaml`.
+
+Then get a terminal on such a compute node with
 ```
 salloc -A s1460 --nodes=1 --constraint=mil --qos=debug -t 60
 ```
@@ -72,7 +77,13 @@ This builds the model into `../install`, specifically the GEOS GCM executable is
 
 # Setting up a run
 
-## Use `gcm_setup` to install the model somewhere
+## The easy way
+
+Use a cloning utility.
+
+## The hard way
+
+### Use `gcm_setup` to install the model somewhere
 Go into `install/bin` and execute `./gcm_setup`.
 
 * `Experiment ID` is any name you want to give the run. It's a good idea to include the model version and something about which tracers you are running in a short name. Mostly something that you will remember. If you call it (say) `Apple` it's pretty much guaranteed that you won't remember what it is for two years down the line. I'm calling mine `GCM-11.5.2-methane-c180`.
@@ -97,7 +108,7 @@ Go into `install/bin` and execute `./gcm_setup`.
 * The `Build directory` should already be correct
 * Our `GROUP ID` is `s1460`
 
-## `TMPDIR` issue on discover
+### `TMPDIR` issue on discover
 
 Every so often `gcm_setup` will fail with errors like
 ```
