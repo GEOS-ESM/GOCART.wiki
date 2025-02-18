@@ -84,6 +84,11 @@ Use `gcm_setup` to clone the run in `/discover/nobackup/bweir/GEOS/runs/carbon-n
 tar xf /discover/nobackup/projects/gmao/geos_carb_dev/bweir/runs/carbon-ng_ana/restarts/restarts.e20141023_21z.tar
 ~bweir/bin/striprst.sh
 ```
+The run:
+```
+sbatch ./gcm_run.j
+```
+Although it'd probably be better to get an interactive session and try it.
 
 ## The hard way
 
