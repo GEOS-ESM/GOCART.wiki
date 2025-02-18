@@ -52,7 +52,7 @@ This gets you a terminal on a Milan node under the `debug` queue, which is prett
 
 Extra details: The `-t 60` command is optional for `--qos=debug` which defaults to and is capped at an hour. The `-A s1460` command is also optional assuming you've run something before. You must, of course, be on the `s1460` compute code use this account. If not, substitute your account charge code.
 
-Once you get on a compute node, go to the folder where you checked out the source tree, and just to be safe create a clean environment as follows:
+Once you get on a compute node, go to the folder where you checked out the source tree, and just to be safe create a clean environment as follows (this assumes you are running a bash/ksh/zsh variant and not C shell):
 ```
 module purge
 cd @env
