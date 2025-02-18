@@ -88,7 +88,10 @@ The run:
 ```
 sbatch ./gcm_run.j
 ```
-Although it'd probably be better to get an interactive session and try it.
+Although it'd probably be better to get an interactive session and try it, e.g.,
+```
+salloc --time=10:00:00 --constraint=mil --ntasks=1200 --ntasks-per-node=120
+```
 
 ## The hard way
 
