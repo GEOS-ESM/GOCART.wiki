@@ -288,7 +288,14 @@ set basedir = /discover/swdev/gmao_SIteam/Baselibs/ESMA-Baselibs-7.24.0/x86_64-p
 This means you're using `baselibs 7.24`. Say this is `X.XX`. 
 * Navigate to `~mathomp4/GitG5Modules/SLES15/X.XX` to see all possible `g5_modules` for this version of `baselibs`. Locate one that uses the compiler suite you're using and Intel MPI (should have `impi` in the name). 
 * Copy over this `g5_modules.blah_blah` to `@env/g5_modules` in your source tree. Do not worry about the existing one, you can always bring it back with `git revert`.
-* Delete your `build` directory and rebuild the model from scratch,
+* Delete your `build` directory and rebuild the model from scratch, and copy over the new `GEOSgcm.x` into your model run directory.
+* In your `gcm_run.j`, you'll find a bunch of `OMPI_MCA_` environment variables set. Those are now irrelevant. Below that block, add the following for Intel MPI
+```
+setenv I_MPI_FABRICS shm:ofi                      # Use shared memory and OFI
+setenv I_MPI_OFI_PROVIDER psm3                    # Specify the PSM3 OFI provider
+setenv I_MPI_ADJUST_ALLREDUCE 12                  # Prevent MPI hang after ExtData read
+setenv I_MPI_ADJUST_GATHERV 3                     # Prevent MPI hang after ExtData read
+```
 
 # Errors that will keep coming back like bad pennies
 ## Incorrect number of tiles in water restarts
