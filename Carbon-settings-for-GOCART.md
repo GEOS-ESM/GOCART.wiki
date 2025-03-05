@@ -279,6 +279,17 @@ which, from the perspective of a normal human user used to filesystem logic, is 
 
 ## Modify `gcm_run.j` if required
 
+## Switch from `openmpi` to Intel MPI (`impi`)
+Some model tags, upon checkout, will use `openmpi` by default. However, on AMD Milan nodes `openmpi` results in irreproducible crashes and is generally slow. To switch to Intel MPI,
+* Identify which version of `baselibs` you are using. Open `@env/g5_modules` and you should see an `if` block keyed off `OS_VERSION`. Check what `OS_VERSION` resolves to on your node(s), and locate `basedir`. Specifically, a line like this
+```
+set basedir = /discover/swdev/gmao_SIteam/Baselibs/ESMA-Baselibs-7.24.0/x86_64-pc-linux-gnu/ifort_2021.6.0-openmpi_4.1.6-SLES15
+```
+This means you're using `baselibs 7.24`. Say this is `X.XX`. 
+* Navigate to `~mathomp4/GitG5Modules/SLES15/X.XX` to see all possible `g5_modules` for this version of `baselibs`. Locate one that uses the compiler suite you're using and Intel MPI (should have `impi` in the name). 
+* Copy over this `g5_modules.blah_blah` to `@env/g5_modules` in your source tree. Do not worry about the existing one, you can always bring it back with `git revert`.
+* Delete your `build` directory and rebuild the model from scratch,
+
 # Errors that will keep coming back like bad pennies
 ## Incorrect number of tiles in water restarts
 Every so often, when you try to run a fresh model setup, you'll get an error such as
@@ -290,6 +301,18 @@ This is probably because the water restarts you are using come from a run with a
 
 ## Premature end of file scratch/fraci.data
 This has to do with the choice of ocean during `gcm_setup` and making restart files. The Reynolds ocean ends some time in 2022, so you need to have picked a cubed sphere ocean boundary condition. Again, `gcm_setup` is not your friend here because in most cases the Reynolds ocean *is* the default choice. So if you have clicked through the default choices, you are toast. Set up two experiments, one with Reynols ocean and another with CS ocean, and check the differences in `gcm_run.j` and `linkbcs`. Try to make those same modifications in your actual experiment.
+
+## ORTE errors
+If you're using `openmpi` on AMD Milan nodes, then once in a while your job will crash with the following strange error
+```
+An ORTE daemon has unexpectedly failed after launch and before
+communicating back to mpirun. This could be caused by a number
+of factors, including an inability to create a connection back
+to mpirun due to a lack of common network interfaces and/or no
+route found between them. Please check network connectivity
+(including firewalls and network routing requirements).
+```
+The recommendation from NCCS is to use Intel MPI, so switch to Intel MPI using instructions above.
 
 # Proposed changes
 Use this section to propose and discuss changes.
