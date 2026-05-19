@@ -60,9 +60,7 @@ Extra details: The `-t 60` command is optional for `--qos=debug` which defaults 
 Once you get on a compute node, go to the folder where you checked out the source tree, and just to be safe create a clean environment as follows (this assumes you are running a bash/ksh/zsh variant and not C shell):
 ```
 module purge
-cd @env
-source g5_modules.sh
-cd ..
+source @env/g5_modules.sh
 ```
 Now you're ready to build. Since you're already on a compute node, no need to submit a parallel build job. Instead, issue the following commands in order:
 ```
