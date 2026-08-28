@@ -203,6 +203,7 @@ Before running with GOCART, RRG etc., it's good practice to run a "minimal" repl
     #PCHEM::OX default
     #::
     ```
+The lines might not be exactly as above, so basically the table of `MCHEMTRI_increments`.
 2. In `AGCM.rc`, set `NX` to 6 and `NY` to 36 for a `c90` run. This runs the GCM on 216 cores. `NY` must always be `6*NX`, and `NX` has to be chosen so that `AGCM_IM` is at least a factor of 3 larger. Change `NUM_BACKEND_PES` to 32. Each Milan node has 126 cores available, so if you're going to keep a node separate for I/O, no point in using just 16 of its cores.
 3. In `RC/GEOS_ChemGridComp.rc`, set everything to `FALSE`, except `ENABLE_PCHEM`. Set that to `TRUE`.
 4. In `AGCM.rc`, set the appropriate `RATS` and `AERO` providers,
