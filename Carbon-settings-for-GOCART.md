@@ -203,15 +203,16 @@ Before running with GOCART, RRG etc., it's good practice to run a "minimal" repl
     #PCHEM::OX default
     #::
     ```
-2. In `RC/GEOS_ChemGridComp.rc`, set everything to `FALSE`, except `ENABLE_PCHEM`. Set that to `TRUE`.
-3. In `AGCM.rc`, set the appropriate `RATS` and `AERO` providers,
+2. In `AGCM.rc`, set `NX` to 6 and `NY` to 36 for a `c90` run. This runs the GCM on 216 cores. `NY` must always be `6*NX`, and `NX` has to be chosen so that `AGCM_IM` is at least a factor of 3 larger. Change `NUM_BACKEND_PES` to 32. Each Milan node has 126 cores available, so if you're going to keep a node separate for I/O, no point in using just 16 of its cores.
+3. In `RC/GEOS_ChemGridComp.rc`, set everything to `FALSE`, except `ENABLE_PCHEM`. Set that to `TRUE`.
+4. In `AGCM.rc`, set the appropriate `RATS` and `AERO` providers,
     ```
     RATS_PROVIDER: PCHEM   # options: PCHEM, GMICHEM, STRATCHEM (Radiatively active tracers)
     AERO_PROVIDER: none    # options: GOCART2G, MAM, none  (Radiatively active aerosols)
     ANALYSIS_OX_PROVIDER: PCHEM   # options: PCHEM, GMICHEM, STRATCHEM, GOCART
     ```
-4. In `AGCM.rc` set `USE_AEROSOL_NN: .false.`. That key may not exist in recent model tags, add it.
-5. In `RC/GOCART2G_GridComp.rc`, keep all `ACTIVE_INSTANCES_*` and `PASSIVE_INSTANCES_*` blank, e.g.,
+5. In `AGCM.rc` set `USE_AEROSOL_NN: .false.`. That key may not exist in recent model tags, add it.
+6. In `RC/GOCART2G_GridComp.rc`, keep all `ACTIVE_INSTANCES_*` and `PASSIVE_INSTANCES_*` blank, e.g.,
     ```
     ACTIVE_INSTANCES_DU:
     PASSIVE_INSTANCES_DU:
@@ -228,7 +229,7 @@ Before running with GOCART, RRG etc., it's good practice to run a "minimal" repl
     ACTIVE_INSTANCES_NI:
     PASSIVE_INSTANCES_NI:
     ```
-6. In `HISTORY.rc` do not ask for any collection to be written, i.e.,
+7. In `HISTORY.rc` do not ask for any collection to be written, i.e.,
     ```
     COLLECTIONS:
     ::
@@ -273,6 +274,24 @@ REPLAY_FILE: Y%y4/M%m2/MERRA2.tavg3_3d_asm_Nv.%y4%m2%d2.nc4
 which, from the perspective of a normal human user used to filesystem logic, is equivalent to the key pair that works. Worse, GEOS doesn't actually need `REPLAY_ANA_LOCATION`, it only reads the key `REPLAY_FILE`, and is perfectly capable of handling long paths. Hence, in my `gcm_run.j` I have removed the entire mechanism of creating the aforementioned symlink (search for the conditional block `if( $REPLAY_MODE == 'Exact' | $REPLAY_MODE == 'Regular' ) then` and comment out everything that sets `ANA_LOCATION`, `REPLAY_FILE` and its various variants, and all the `/bin/ln -sf` lines), and removed the key `REPLAY_ANA_LOCATION` in `AGCM.rc`.
 
 ## Modify `gcm_run.j` if required
+
+1. Calculate `NX*NY` from `AGCM.rc`. Each node has 126 cores, so near the top, make sure your resource request makes sense. E.g., for the choices made so far, you can use
+```
+#SBATCH --time=1:00:00
+#SBATCH --nodes=3 --ntasks-per-node=120
+#SBATCH --constraint=mil
+```
+To get 216 cores on 126-core nodes, you need at least two nodes. I asked for 3 because there is an additional I/O server node. Now, given two nodes for the GCM, even if I use 120 cores per node, I still get 240 > 216. 
+
+2. There is a line to calculate the number of nodes, 
+```
+set NUM_MODEL_NODES=`echo "scale=6;($MODEL_NPES / $NCPUS_PER_NODE)" | bc | awk 'function ceil(x, y){y=int(x); return(x>y?y+1:y)} {print ceil($1)}'`
+```
+This is correct but its complexity offends me. I prefer
+```
+set NUM_MODEL_NODES=`echo "($MODEL_NPES + $NCPUS_PER_NODE - 1)/$NCPUS_PER_NODE" | bc`
+```
+3. Finally, comment out the line `$GEOSUTIL/post/gcmpost.script -source $EXPDIR -movefiles`. There is always something or other broken with the post-processing scripts, and you do not need them anyway.
 
 ## Switch from `openmpi` to Intel MPI (`impi`)
 Some model tags, upon checkout, will use `openmpi` by default. However, on AMD Milan nodes `openmpi` results in irreproducible crashes and is generally slow. To switch to Intel MPI,
