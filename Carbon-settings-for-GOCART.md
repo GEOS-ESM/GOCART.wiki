@@ -23,19 +23,11 @@ Other notes: There is currently an issue with `cmake` identifying the correct `P
 ### Getting the code
 Then, decide where you want to set up the model code. While you _can_ check it out in your home directory, we recommend checking it out on a scratch space because it can get pretty big, especially when you are testing multiple different model versions. On NCCS, you typically want to use `$NOBACKUP`. Somewhere in that folder, check out the model with
 ```
-git clone -b v11.5.2 git@github.com:GEOS-ESM/GEOSgcm.git GEOSgcm-v11.5.2
+git clone -b v11.10.1 git@github.com:GEOS-ESM/GEOSgcm.git GEOSgcm-v11.10.1
 ```
-Note that `11.5.2` simply happens to be the latest released tag at the time this is being written. There is nothing sacred about that tag. If you want a later tag, you can find all release versions [here](https://github.com/GEOS-ESM/GEOSgcm/releases).
+Note that `11.10.1` simply happens to be the latest released tag at the time this is being written. There is nothing sacred about that tag. If you want a later or earlier tag, you can find all release versions [here](https://github.com/GEOS-ESM/GEOSgcm/releases).
 
-The model consists of code in several sub-repositories, by default none of which are checked out. There is a file called `components.yaml` in the source tree you just checked out, which contains the tags for each repository that _will be_ checked out. Save a copy of this file somewhere, say as `components.yaml.orig`. Then add the following block to check out `RRG`:
-```
-RRG:
-  local: ./src/Components/@GEOSgcm_GridComp/GEOSagcm_GridComp/GEOSphysics_GridComp/@GEOSchem_GridComp/@RRG
-  remote: ../RRG.git
-  branch: main
-  develop: develop
-```
-In addition, both `GEOSchem_GridComp` and `GOCART` will need to be changed to branches that contain the latest GOCART code. In `components.yaml`, change the `tag` line following `GOCART` to `branch: feature/sbasu1/gocart+11.5.2`, and the `tag` line following `GEOSchem_GridComp` to `branch: feature/sbasu1/gocart+11.5.2`. Note that these are different repositories, although the branch names are identical.
+The model consists of code in several sub-repositories, by default none of which are checked out. There is a file called `components.yaml` in the source tree you just checked out, which contains the tags for each repository that _will be_ checked out.
 
 ## Building the code
 You must build the code on a compute node of the same architecture as the ones you will be running the model on. For this example we will be building and running on **AMD Milan** nodes.
@@ -55,7 +47,7 @@ salloc -A s1460 --nodes=1 --constraint=mil --qos=debug -t 60
 ```
 This gets you a terminal on a Milan node under the `debug` queue, which is pretty fast but has a wall clock limit of 1 hour. You could, alternatively, issue this command first thing in the morning without `--qos=debug` and with `-t 480` and get a node for 8 hours. You will need to wait longer to get a node, but once you do, you're set for a day's worth of building and debugging.
 
-Extra details: The `-t 60` command is optional for `--qos=debug` which defaults to and is capped at an hour. The `-A s1460` command is also optional assuming you've run something before. You must, of course, be on the `s1460` compute code use this account. If not, substitute your account charge code.
+Extra details: The `-t 60` command is optional for `--qos=debug` which defaults to and is capped at an hour. The `-A s1460` command is also optional assuming you've run something before. You must, of course, be on the `s1460` compute code use this account. If not, substitute your account charge code. As of 2026-08-28, it seems that Milan nodes are not the default, i.e., you can still land on a Cascade Lake node. So you still need to specify `--constraint=mil`.
 
 Once you get on a compute node, go to the folder where you checked out the source tree, and just to be safe create a clean environment as follows (this assumes you are running a bash/ksh/zsh variant and not C shell):
 ```
@@ -69,7 +61,7 @@ cd build
 cmake .. -DBASEDIR=$BASEDIR/Linux -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=../install
 make -j install
 ```
-This builds the model into `../install`, specifically the GEOS GCM executable is `../install/bin/GEOSgcm.x`.
+This builds the model into `../install`, specifically the GEOS GCM executable is `../install/bin/GEOSgcm.x`. Note that this builds the model with all optimizations turned on. Occasionally you will need to do a *debug* build that checks all array bounds, overflows, etc. Then you substitute `-DCMAKE_BUILD_TYPE=Release` above with `-DCMAKE_BUILD_TYPE=Debug`.
 
 **Important:** When you run `gcm_setup` to set up a new run, this executable is copied over to the run directory. As a result, if you want to fix something in code and recompile, the changes will not be seen in your run unless you copy over the executable again. Therefore, I often symlink `install/bin/GEOSgcm.x` from my run directory.
 
@@ -94,13 +86,13 @@ salloc --time=10:00:00 --constraint=mil --ntasks=1200 --ntasks-per-node=120
 ## The hard way
 
 ### Use `gcm_setup` to install the model somewhere
-Go into `install/bin` and execute `./gcm_setup`.
+You don't need to be on a compute node for this. On a login node, go into `install/bin` and execute `./gcm_setup`.
 
 * `Experiment ID` is any name you want to give the run. It's a good idea to include the model version and something about which tracers you are running in a short name. Mostly something that you will remember. If you call it (say) `Apple` it's pretty much guaranteed that you won't remember what it is for two years down the line. I'm calling mine `GCM-11.5.2-methane-c180`.
 * `Experiment Description` is a short description to help you remember.
 * `CLONE` is the ability of a model to copy over someone else's run folder. This is a very useful ability, but for now let's choose `NO`.
-* `Atmospheric Horizontal Resolution` depends on what you want to run. I'm choosing `c180`. It's perfectly fine to choose `c90` for model development.
-* Default `Vertical Resolution` of 72 layers is fine
+* `Atmospheric Horizontal Resolution` depends on what you want to run. I'm choosing `c90`, which is perfectly fine for model development, or for decadal runs just to test out emissions. For science runs, you might want to choose `c180`.
+* `Vertical Resolution` of 72 layers is fine, but if you chose `c180` or finer above, your default might be `181`. 
 * Default `Microphysics` of `BACM_1M` is fine
 * Default `TRUE` for `Hydrostatic Atmosphere` is fine
 * Use `IOSERVER` if you're running `c180` or higher
@@ -113,7 +105,7 @@ Go into `install/bin` and execute `./gcm_setup`.
 * Choose to use `OPS` emission files for GOCART, because the `AMIP` emission files do not exist for recent years
 * For `c180`, a `HEARTBEAT_DT` of `450` is fine
 * Don't worry about the `HISTORY template`, you are going to change the history file anyway
-* The `HOME Directory` is where the run folder will be created. Just make sure it's created somewhere inside `/discover/nobackup/projects/gmao/geos_carb/${USER}`
+* The `HOME Directory` is where the run folder will be created. Just make sure it's created somewhere inside one of the large partitions you have allocation on. E.g., `/discover/nobackup/${USER}` or `/discover/nobackup/projects/gmao/geos_carb/${USER}`. If you're starting out with the GCM, try the first one. Eventually when you do production runs you will switch to the latter.
 * In theory `EXPERIMENT Directory` can be different from `HOME Directory`, but no one has ever tried it. Either set it to be the same, or try at your own risk and don't expect any sympathy if you break something.
 * The `Build directory` should already be correct
 * Our `GROUP ID` is `s1460`
@@ -158,15 +150,16 @@ GEOS restart files are called `*_rst`, even though they're really netcdf files. 
 
 ### Creating restarts using GEOS-provided scripts
 
-The script to create restarts is called `install/bin/remap_restarts.py`. **Do not run this on a compute node** because it requires access to some filesystems that are not mounted on compute nodes. On a front-end node, run it as follows:
+The script to create restarts is called `install/bin/remap_restarts.py`. **Do not run this on a compute node** if you are in the `debug` queue because it will try to submit a regrid run to the debug queue, which will fail. Better to just run this on a login node, as follows:
 ```
 module purge
 source @env/g5_modules.sh
 install/bin/remap_restarts.py
 ```
 This will present you with a series of questions, answer as follows.
-* Remap archived MERRA-2 restarts? `Yes`
-* Enter restart date/time:  Enter YYYYMMDDHH, where HH is one of 03, 09, 15 or 21 for MERRA2
+* Remap from archived GEOS-IT restarts? `Yes`
+* Enter the restart date and hour:  Enter YYYYMMDDHH, where, for GEOS-IT, DD is either 14 or 28, and HH is 21
+* Is the upper air input hydrostatic? `Yes`
 * Enter output directory for new restarts: Make sure this is a unique folder which is *not* your run folder, you can later copy them over
 * Remap to a stretched cubed-sphere grid? `No`
 * Enter atmospheric grid for new restarts: Enter the same atmospheric resolution you entered for `gcm_setup`
@@ -190,7 +183,7 @@ This will present you with a series of questions, answer as follows.
 * ('Select/enter SLURM or PBS account:\n',) `s1460`
 * ('Enter SLURM or PBS partition: (If desired; can leave blank.)\n',) Leave blank.
 
-After entering all the questions, it will submit a job to the queue to regrid the restarts, _and make you wait while it does_, i.e., the `sbatch` command won't exit. Don't close the terminal or quit at this point, hopefully the debug queue will be quick enough. Once the job is done, you need to copy over the `*_rst.nc4` files from the ouput folder (above) to your run directory and remove the extension `.nc4`.
+After entering all the questions, it will write a YAML file with your choices and, if needed, submit a job to the queue to regrid the upper air restarts. It will _make you wait while it does_, i.e., the `sbatch` command won't exit. Don't close the terminal or quit at this point, hopefully the debug queue will be quick enough. Once the job is done, you need to copy over the `*_rst.nc4` files from the ouput folder (above) to your run directory and remove the extension `.nc4`.
 
 ## Set up a minimal model to run just `PCHEM`
 
@@ -243,6 +236,10 @@ Before running with GOCART, RRG etc., it's good practice to run a "minimal" repl
 
 ## Tell the model when to run and for how long
 
+In the run directory, create a file called `cap_restart`. This tells the model when to start. The format is `YYYYMMDD HHMMSS` with exactly one newline at the end. This should match the time you specified when creating the restart files above. E.g., if you created restart files for 2015-09-28 21z, the `cap_restart` should contain a single string, `20150928 210000`, with a newline at the end.
+
+Also in the run directory, there is a file called `CAP.rc`. Set the `END_DATE:` in there to be (say) 18 days after `cap_restart`. Select `JOB_SGMT` to be `00000005 000000` to run for 5 days at a time. Select `NUM_SGMT` to be 2 to run two of those segments in each job. This _should_ result in two consecutive jobs, one running for 10 days (5+5), the other running for 8 days (5+3), before hitting the `END_DATE` you specified.
+
 ## Set up emission files
 
 ## Set up output history collection
@@ -273,7 +270,7 @@ When you run the model, `gcm_run.j` assumes that the first path component of `RE
 REPLAY_ANA_LOCATION: /discover/nobackup/projects/gmao/merra2/data/products/MERRA2_all
 REPLAY_FILE: Y%y4/M%m2/MERRA2.tavg3_3d_asm_Nv.%y4%m2%d2.nc4
 ```
-which, from the perspective of a normal human user used to filesystem logic, is equivalent to the key pair that works. Worse, GEOS doesn't actually need `REPLAY_ANA_LOCATION`, it only reads the key `REPLAY_FILE`, and is perfectly capable of handling long paths. Hence, in my `gcm_run.j` I have removed the entire mechanism of creating the aforementioned symlink (search for the conditional block `if( $REPLAY_MODE == 'Exact' | $REPLAY_MODE == 'Regular' ) then` and look at the lines commented within), and removed the key `REPLAY_ANA_LOCATION` in `AGCM.rc`.
+which, from the perspective of a normal human user used to filesystem logic, is equivalent to the key pair that works. Worse, GEOS doesn't actually need `REPLAY_ANA_LOCATION`, it only reads the key `REPLAY_FILE`, and is perfectly capable of handling long paths. Hence, in my `gcm_run.j` I have removed the entire mechanism of creating the aforementioned symlink (search for the conditional block `if( $REPLAY_MODE == 'Exact' | $REPLAY_MODE == 'Regular' ) then` and comment out everything that sets `ANA_LOCATION`, `REPLAY_FILE` and its various variants, and all the `/bin/ln -sf` lines), and removed the key `REPLAY_ANA_LOCATION` in `AGCM.rc`.
 
 ## Modify `gcm_run.j` if required
 
